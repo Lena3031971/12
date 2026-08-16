@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Тренажёр: перевод единиц в физике</title>
+  <style>
+    /* ==== БАЗОВЫЕ НАСТРОЙКИ И ФОН ==== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 30%, rgba(255, 215, 0, 0.12) 0%, transparent 30%),
+                  radial-gradient(circle at 90% 80%, rgba(218, 165, 32, 0.18) 0%, transparent 35%),
+                  linear-gradient(145deg, #fff9e6 0%, #fef6dd 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      color: #2f2f2f;
+      position: relative;
+    }
+
+    /* декоративные полупрозрачные золотые вкрапления */
+    body::before,
+    body::after {
+      content: "";
+      position: absolute;
+      width: 18rem;
+      height: 18rem;
+      background: radial-gradient(circle, rgba(255, 200, 0, 0.2) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before {
+      top: 5%;
+      left: 3%;
+      background: radial-gradient(circle, rgba(255, 180, 0, 0.2) 0%, transparent 70%);
+    }
+
+    body::after {
+      bottom: 3%;
+      right: 2%;
+      background: radial-gradient(circle, rgba(255, 215, 0, 0.25) 0%, transparent 70%);
+    }
+
+    /* ==== КАРТОЧКА ==== */
+    .card {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(2px);
+      width: 100%;
+      max-width: 900px;
+      border-radius: 2rem;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05), 0 4px 10px rgba(0, 0, 0, 0.02);
+      border: 1px solid #e6d6a8;
+      padding: 2rem 2.2rem;
+      position: relative;
+      z-index: 2;
+      transition: all 0.2s ease;
+    }
+
+    /* ==== ТИПОГРАФИКА ==== */
+    h1, h2, h3 {
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #3a3a3a;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      margin-bottom: 1.2rem;
+      color: #2c2c2c;
+      border-left: 5px solid #d4a72c;
+      padding-left: 1rem;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      margin: 0.5rem 0 1rem;
+      color: #4a3f1f;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .text-muted {
+      color: #6b6b6b;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    /* ==== КНОПКИ ==== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border: none;
+      background: #f5e7c6;
+      color: #3e3a2b;
+      font-weight: 500;
+      padding: 0.9rem 1.6rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      font-size: 0.95rem;
+      letter-spacing: 0.3px;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      border: 1px solid #e0cf9f;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+
+    .btn:hover {
+      background: #f8e8c4;
+      box-shadow: 0 8px 18px rgba(190, 150, 30, 0.1);
+      transform: translateY(-2px);
+      border-color: #c9ad5c;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: #d4a72c;
+      color: white;
+      border-color: #b58e1f;
+    }
+
+    .btn-primary:hover {
+      background: #c89a1e;
+      border-color: #9e7d18;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid #c9a94e;
+      color: #5b4b20;
+    }
+
+    .btn-outline:hover {
+      background: #fdf3dd;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      pointer-events: none;
+      filter: grayscale(0.4);
+    }
+
+    /* ==== ФОРМЫ ==== */
+    .form-container {
+      background: #fdfaf3;
+      border: 1px solid #eadfc0;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .input-group label {
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: #5b4f2e;
+    }
+
+    .required {
+      color: #e74c3c;
+    }
+
+    input {
+      padding: 0.9rem 1.1rem;
+      border-radius: 1.8rem;
+      border: 1.5px solid #ddcfae;
+      font-size: 1rem;
+      background: #fffdf7;
+      transition: border 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #c6a23a;
+      box-shadow: 0 0 0 4px rgba(212, 167, 44, 0.15);
+    }
+
+    input.error {
+      border-color: #e74c3c;
+      background: #fff5f5;
+    }
+
+    .error-message {
+      color: #e74c3c;
+      font-size: 0.85rem;
+      margin-top: 0.3rem;
+      display: none;
+    }
+
+    .error-message.visible {
+      display: block;
+    }
+
+    /* ==== ИНСТРУКЦИЯ / ТАБЛИЦЫ ==== */
+    .instruction-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.6rem;
+      background: #fcf7ec;
+      padding: 1rem;
+      border-radius: 1.8rem;
+      border: 1px solid #eadfc0;
+      margin: 1rem 0;
+    }
+
+    .instruction-item {
+      background: white;
+      border-radius: 1rem;
+      padding: 0.5rem 0.8rem;
+      font-size: 0.82rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+      border-left: 3px solid #d4a72c;
+      color: #3e3a2b;
+    }
+
+    /* Компактная инструкция для теста */
+    .compact-instruction {
+      background: #fdf9f0;
+      border: 1px solid #e8d9b0;
+      border-radius: 1rem;
+      padding: 0.8rem;
+      margin: 0.8rem 0;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .compact-instruction summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #6a5416;
+      user-select: none;
+      padding: 0.3rem 0.5rem;
+      border-radius: 0.5rem;
+      transition: background 0.2s;
+    }
+
+    .compact-instruction summary:hover {
+      background: #f5e8c8;
+    }
+
+    .compact-instruction-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+
+    .compact-instruction-item {
+      background: white;
+      border-radius: 0.5rem;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.75rem;
+      border-left: 2px solid #d4a72c;
+    }
+
+    .progress-section {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      margin: 1rem 0 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .progress-bar {
+      flex: 1;
+      background: #e6ddc8;
+      border-radius: 40px;
+      height: 12px;
+      overflow: hidden;
+      min-width: 150px;
+    }
+
+    .progress-fill {
+      background: #d4a72c;
+      height: 100%;
+      width: 0%;
+      border-radius: 40px;
+      transition: width 0.3s ease;
+    }
+
+    .badge {
+      background: #f5e3b8;
+      padding: 0.3rem 0.9rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      color: #574716;
+    }
+
+    /* вопросы и ответы */
+    .question-box {
+      background: #fefcf6;
+      padding: 1.2rem;
+      border-radius: 1.5rem;
+      border: 1px dashed #d1b777;
+      margin: 1rem 0;
+    }
+
+    .feedback {
+      font-weight: 600;
+      margin: 0.6rem 0 0.2rem;
+      min-height: 2rem;
+    }
+
+    .feedback.correct {
+      color: #2a7a2a;
+    }
+    .feedback.incorrect {
+      color: #b13b3b;
+    }
+
+    .result-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #6a5416;
+      padding: 0.5rem;
+      background: #faf3e0;
+      border-radius: 1rem;
+      display: inline-block;
+    }
+
+    .result-list {
+      list-style: none;
+      margin-top: 1rem;
+      max-height: 300px;
+      overflow-y: auto;
+      background: #fcf8f0;
+      border-radius: 1.2rem;
+      padding: 0.8rem;
+    }
+    .result-list li {
+      padding: 0.4rem 0.3rem;
+      border-bottom: 1px solid #eadbb8;
+      font-size: 0.9rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .flex-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .timer {
+      font-weight: 700;
+      color: #3f3a2a;
+      background: #f3e7cc;
+      padding: 0.5rem 1.2rem;
+      border-radius: 2rem;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 650px) {
+      .card {
+        padding: 1.5rem;
+      }
+      h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="app">
+    <!-- СТРАНИЦА РЕГИСТРАЦИЯ + ИНСТРУКЦИЯ -->
+    <div id="page-register">
+      <h1>⚡ Тренажёр: перевод единиц в физике</h1>
+      
+      <div class="instruction-grid">
+        <div class="instruction-item">1 кН = 1000 Н</div>
+        <div class="instruction-item">1 Н = 1 кг·м/с²</div>
+        <div class="instruction-item">1 кДж = 1000 Дж</div>
+        <div class="instruction-item">1 Дж = 1 Н·м</div>
+        <div class="instruction-item">1 кВт = 1000 Вт</div>
+        <div class="instruction-item">1 м/с = 3.6 км/ч</div>
+        <div class="instruction-item">1 км/ч ≈ 0.2778 м/с</div>
+        <div class="instruction-item">1 кг = 1000 г</div>
+        <div class="instruction-item">1 г = 1000 мг</div>
+        <div class="instruction-item">1 м² = 10 000 см²</div>
+        <div class="instruction-item">1 см² = 0.0001 м²</div>
+        <div class="instruction-item">1 м = 1000 мм</div>
+        <div class="instruction-item">1 мм = 0.001 м</div>
+        <div class="instruction-item">1 л = 0.001 м³</div>
+        <div class="instruction-item">1 мл = 1 см³</div>
+        <div class="instruction-item">1 г/см³ = 1000 кг/м³</div>
+      </div>
+
+      <h2>📋 Регистрация</h2>
+      <div class="form-container">
+        <div class="input-group">
+          <label for="lastNameInput">Фамилия <span class="required">*</span></label>
+          <input type="text" id="lastNameInput" placeholder="Иванов" autocomplete="family-name">
+          <div class="error-message" id="lastNameError">Пожалуйста, введите фамилию</div>
+        </div>
+        <div class="input-group">
+          <label for="firstNameInput">Имя <span class="required">*</span></label>
+          <input type="text" id="firstNameInput" placeholder="Иван" autocomplete="given-name">
+          <div class="error-message" id="firstNameError">Пожалуйста, введите имя</div>
+        </div>
+        <div class="input-group">
+          <label for="groupInput">Номер группы <span class="required">*</span></label>
+          <input type="text" id="groupInput" placeholder="Например: ИТ-203" autocomplete="organization">
+          <div class="error-message" id="groupError">Пожалуйста, введите номер группы</div>
+        </div>
+        <button class="btn btn-primary" id="startTestBtn" style="width: 100%; margin-top: 1rem;">
+          🚀 Начать тест
+        </button>
+      </div>
+      <p class="text-muted" style="margin-top: 1.5rem;">
+        📋 Инструкция: Вам предстоит решить 15 случайных вопросов из 100. 
+        Время — 10 минут. Доступно 2 попытки.
+      </p>
+    </div>
+
+    <!-- СТРАНИЦА ТЕСТ -->
+    <div id="page-test" class="hidden">
+      <div class="flex-row" style="justify-content: space-between;">
+        <h2>🔬 Тест: единицы измерения</h2>
+        <div class="timer" id="timerDisplay">10:00</div>
+      </div>
+      
+      <!-- Компактная инструкция, видимая во время теста -->
+      <details class="compact-instruction" open>
+        <summary>📖 Справочные соотношения (нажмите, чтобы свернуть)</summary>
+        <div class="compact-instruction-grid">
+          <div class="compact-instruction-item">1 кН = 1000 Н</div>
+          <div class="compact-instruction-item">1 Н = 1 кг·м/с²</div>
+          <div class="compact-instruction-item">1 кДж = 1000 Дж</div>
+          <div class="compact-instruction-item">1 Дж = 1 Н·м</div>
+          <div class="compact-instruction-item">1 кВт = 1000 Вт</div>
+          <div class="compact-instruction-item">1 м/с = 3.6 км/ч</div>
+          <div class="compact-instruction-item">1 км/ч ≈ 0.2778 м/с</div>
+          <div class="compact-instruction-item">1 кг = 1000 г</div>
+          <div class="compact-instruction-item">1 г = 1000 мг</div>
+          <div class="compact-instruction-item">1 м² = 10 000 см²</div>
+          <div class="compact-instruction-item">1 см² = 0.0001 м²</div>
+          <div class="compact-instruction-item">1 м = 1000 мм</div>
+          <div class="compact-instruction-item">1 мм = 0.001 м</div>
+          <div class="compact-instruction-item">1 л = 0.001 м³</div>
+          <div class="compact-instruction-item">1 мл = 1 см³</div>
+          <div class="compact-instruction-item">1 г/см³ = 1000 кг/м³</div>
+        </div>
+      </details>
+
+      <div class="progress-section">
+        <span class="badge" id="progressText">1 из 15</span>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 6.66%;"></div></div>
+      </div>
+
+      <div class="question-box">
+        <h3 id="questionText">Вопрос</h3>
+        <div class="input-group" style="margin-top: 1rem;">
+          <label for="answerInput">Ваш ответ (число)</label>
+          <input type="text" id="answerInput" placeholder="например, 2000" inputmode="decimal">
+        </div>
+        <button class="btn btn-primary" id="submitAnswerBtn">Подтвердить ответ</button>
+        <div class="feedback" id="feedbackMessage"></div>
+      </div>
+    </div>
+
+    <!-- СТРАНИЦА РЕЗУЛЬТАТЫ -->
+    <div id="page-results" class="hidden">
+      <h2>📊 Результаты</h2>
+      <div id="resultUserInfo" style="margin: 0.8rem 0; font-weight: 600;"></div>
+      <div id="resultScore" style="font-size: 1.3rem; margin: 0.8rem 0;"></div>
+      <div id="resultGrade" style="font-size: 1.8rem; font-weight: 700; margin: 1rem 0;"></div>
+      
+      <details>
+        <summary>📋 Просмотреть ответы</summary>
+        <ul class="result-list" id="resultDetailsList"></ul>
+      </details>
+
+      <div class="flex-row" style="margin-top: 2rem;">
+        <button class="btn btn-outline" id="backToStartBtn">🏠 Вернуться к началу</button>
+        <button class="btn btn-primary" id="retryBtn">🔄 Пройти ещё раз</button>
+      </div>
+      <div id="attemptsMessage" class="text-muted" style="margin-top: 1rem;"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- ПУЛ ИЗ 100 ВОПРОСОВ ----------
+      const questionPool = [
+        { q: "Переведите 2 кН в Н.", answer: 2000 },
+        { q: "Переведите 0.5 кН в Н.", answer: 500 },
+        { q: "Переведите 1500 Н в кН.", answer: 1.5 },
+        { q: "Переведите 3.2 кН в Н.", answer: 3200 },
+        { q: "Переведите 750 Н в кН.", answer: 0.75 },
+        { q: "Переведите 4 мг в кг.", answer: 0.000004 },
+        { q: "Переведите 800 мг в г.", answer: 0.8 },
+        { q: "Переведите 2.5 г в мг.", answer: 2500 },
+        { q: "Переведите 0.03 кг в г.", answer: 30 },
+        { q: "Переведите 1200 г в кг.", answer: 1.2 },
+        { q: "Переведите 6 кДж в Дж.", answer: 6000 },
+        { q: "Переведите 0.8 кДж в Дж.", answer: 800 },
+        { q: "Переведите 3500 Дж в кДж.", answer: 3.5 },
+        { q: "Переведите 2.7 кДж в Дж.", answer: 2700 },
+        { q: "Переведите 900 Дж в кДж.", answer: 0.9 },
+        { q: "Переведите 10 м/с в км/ч.", answer: 36 },
+        { q: "Переведите 5 м/с в км/ч.", answer: 18 },
+        { q: "Переведите 72 км/ч в м/с.", answer: 20 },
+        { q: "Переведите 36 км/ч в м/с.", answer: 10 },
+        { q: "Переведите 18 км/ч в м/с.", answer: 5 },
+        { q: "Переведите 4 см² в м².", answer: 0.0004 },
+        { q: "Переведите 250 см² в м².", answer: 0.025 },
+        { q: "Переведите 0.03 м² в см².", answer: 300 },
+        { q: "Переведите 120 см² в м².", answer: 0.012 },
+        { q: "Переведите 0.7 м² в см².", answer: 7000 },
+        { q: "Переведите 5 мм в м.", answer: 0.005 },
+        { q: "Переведите 35 мм в м.", answer: 0.035 },
+        { q: "Переведите 0.02 м в мм.", answer: 20 },
+        { q: "Переведите 125 мм в м.", answer: 0.125 },
+        { q: "Переведите 0.8 м в мм.", answer: 800 },
+        { q: "Переведите 3 мкм в м.", answer: 0.000003 },
+        { q: "Переведите 2 л в м³.", answer: 0.002 },
+        { q: "Переведите 500 мл в л.", answer: 0.5 },
+        { q: "Переведите 0.003 м³ в л.", answer: 3 },
+        { q: "Переведите 1.5 л в м³.", answer: 0.0015 },
+        { q: "Переведите 750 мл в м³.", answer: 0.00075 },
+        { q: "Переведите 4 эВ в Дж (используйте 1 эВ ≈ 1.6·10⁻¹⁹ Дж).", answer: 6.4e-19 },
+        { q: "Переведите 2.5·10⁻¹⁸ Дж в эВ.", answer: 15.625 },
+        { q: "Переведите 10 эВ в Дж.", answer: 1.6e-18 },
+        { q: "Переведите 4.8·10⁻¹⁹ Дж в эВ.", answer: 3 },
+        { q: "Переведите 0.5 эВ в Дж.", answer: 8e-20 },
+        { q: "Переведите 3 г/см³ в кг/м³.", answer: 3000 },
+        { q: "Переведите 850 кг/м³ в г/см³.", answer: 0.85 },
+        { q: "Переведите 1.2 г/см³ в кг/м³.", answer: 1200 },
+        { q: "Переведите 2200 кг/м³ в г/см³.", answer: 2.2 },
+        { q: "Переведите 0.9 г/см³ в кг/м³.", answer: 900 },
+        { q: "Переведите 5 Н·м в Дж.", answer: 5 },
+        { q: "Переведите 12 Дж в Н·м.", answer: 12 },
+        { q: "Переведите 0.3 Н·м в Дж.", answer: 0.3 },
+        { q: "Переведите 8.7 Дж в Н·м.", answer: 8.7 },
+        { q: "Переведите 25 Н·м в Дж.", answer: 25 },
+        { q: "Переведите 1.8 кН в Н.", answer: 1800 },
+        { q: "Переведите 2750 Н в кН.", answer: 2.75 },
+        { q: "Переведите 0.06 кг в г.", answer: 60 },
+        { q: "Переведите 350 мг в г.", answer: 0.35 },
+        { q: "Переведите 900 г в кг.", answer: 0.9 },
+        { q: "Переведите 4.2 кДж в Дж.", answer: 4200 },
+        { q: "Переведите 800 Дж в кДж.", answer: 0.8 },
+        { q: "Переведите 15 м/с в км/ч.", answer: 54 },
+        { q: "Переведите 90 км/ч в м/с.", answer: 25 },
+        { q: "Переведите 30 км/ч в м/с.", answer: 8.3333333333 },
+        { q: "Переведите 800 см² в м².", answer: 0.08 },
+        { q: "Переведите 1.2 м² в см².", answer: 12000 },
+        { q: "Переведите 12 мм в м.", answer: 0.012 },
+        { q: "Переведите 0.04 м в мм.", answer: 40 },
+        { q: "Переведите 0.4 л в м³.", answer: 0.0004 },
+        { q: "Переведите 250 мл в л.", answer: 0.25 },
+        { q: "Переведите 0.006 м³ в л.", answer: 6 },
+        { q: "Переведите 1.8 г/см³ в кг/м³.", answer: 1800 },
+        { q: "Переведите 700 кг/м³ в г/см³.", answer: 0.7 },
+        { q: "Переведите 15 Дж в Н·м.", answer: 15 },
+        { q: "Переведите 0.7 Н·м в Дж.", answer: 0.7 },
+        { q: "Переведите 5.5 кН в Н.", answer: 5500 },
+        { q: "Переведите 4200 Н в кН.", answer: 4.2 },
+        { q: "Переведите 0.015 кг в г.", answer: 15 },
+        { q: "Переведите 5200 Дж в кДж.", answer: 5.2 },
+        { q: "Переведите 25 м/с в км/ч.", answer: 90 },
+        { q: "Переведите 54 км/ч в м/с.", answer: 15 },
+        { q: "Переведите 0.02 м² в см².", answer: 200 },
+        { q: "Переведите 650 см² в м².", answer: 0.065 },
+        { q: "Переведите 0.15 м в мм.", answer: 150 },
+        { q: "Переведите 230 мм в м.", answer: 0.23 },
+        { q: "Переведите 0.8 л в м³.", answer: 0.0008 },
+        { q: "Переведите 600 мл в л.", answer: 0.6 },
+        { q: "Переведите 0.009 м³ в л.", answer: 9 },
+        { q: "Переведите 2.4 г/см³ в кг/м³.", answer: 2400 },
+        { q: "Переведите 1200 кг/м³ в г/см³.", answer: 1.2 },
+        { q: "Переведите 40 Н·м в Дж.", answer: 40 },
+        { q: "Переведите 0.4 Н·м в Дж.", answer: 0.4 },
+        { q: "Переведите 6.5 кДж в Дж.", answer: 6500 },
+        { q: "Переведите 1200 Дж в кДж.", answer: 1.2 },
+        { q: "Переведите 40 м/с в км/ч.", answer: 144 },
+        { q: "Переведите 108 км/ч в м/с.", answer: 30 },
+        { q: "Переведите 0.5 м² в см².", answer: 5000 },
+        { q: "Переведите 420 см² в м².", answer: 0.042 },
+        { q: "Переведите 0.006 м в мм.", answer: 6 },
+        { q: "Переведите 75 мм в м.", answer: 0.075 },
+        { q: "Переведите 0.25 л в м³.", answer: 0.00025 },
+        { q: "Переведите 800 мл в м³.", answer: 0.0008 },
+        { q: "Переведите 4.5 кН в Н.", answer: 4500 },
+        { q: "Переведите 650 Н в кН.", answer: 0.65 }
+      ];
+
+      const pool = questionPool.slice(0, 100);
+
+      // ---------- ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ----------
+      let currentUser = { lastName: '', firstName: '', group: '' };
+      let attemptsUsed = 0;
+      const MAX_ATTEMPTS = 2;
+      let testQuestions = [];
+      let currentIndex = 0;
+      let correctCount = 0;
+      let timerInterval = null;
+      let timeLeft = 10 * 60; // 10 минут в секундах
+      let testActive = false;
+      let answeredIndices = [];
+
+      // ---------- DOM ЭЛЕМЕНТЫ ----------
+      const pageRegister = document.getElementById('page-register');
+      const pageTest = document.getElementById('page-test');
+      const pageResults = document.getElementById('page-results');
+      const lastNameInput = document.getElementById('lastNameInput');
+      const firstNameInput = document.getElementById('firstNameInput');
+      const groupInput = document.getElementById('groupInput');
+      const lastNameError = document.getElementById('lastNameError');
+      const firstNameError = document.getElementById('firstNameError');
+      const groupError = document.getElementById('groupError');
+      const startTestBtn = document.getElementById('startTestBtn');
+      const timerDisplay = document.getElementById('timerDisplay');
+      const progressText = document.getElementById('progressText');
+      const progressFill = document.getElementById('progressFill');
+      const questionText = document.getElementById('questionText');
+      const answerInput = document.getElementById('answerInput');
+      const submitAnswerBtn = document.getElementById('submitAnswerBtn');
+      const feedbackMessage = document.getElementById('feedbackMessage');
+      const resultUserInfo = document.getElementById('resultUserInfo');
+      const resultScore = document.getElementById('resultScore');
+      const resultGrade = document.getElementById('resultGrade');
+      const resultDetailsList = document.getElementById('resultDetailsList');
+      const backToStartBtn = document.getElementById('backToStartBtn');
+      const retryBtn = document.getElementById('retryBtn');
+      const attemptsMessage = document.getElementById('attemptsMessage');
+
+      // ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ----------
+      function showPage(pageId) {
+        pageRegister.classList.add('hidden');
+        pageTest.classList.add('hidden');
+        pageResults.classList.add('hidden');
+        document.getElementById(pageId).classList.remove('hidden');
+      }
+
+      function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+      }
+
+      function updateTimerDisplay() {
+        timerDisplay.textContent = formatTime(timeLeft);
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            updateTimerDisplay();
+            stopTimer();
+            finishTest(true);
+            return;
+          }
+          timeLeft--;
+          updateTimerDisplay();
+        }, 1000);
+      }
+
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function getAttemptsFromStorage() {
+        const attempts = localStorage.getItem('physics_trainer_attempts');
+        if (attempts === null) return 0;
+        const num = parseInt(attempts, 10);
+        return isNaN(num) ? 0 : num;
+      }
+
+      function setAttemptsToStorage(value) {
+        localStorage.setItem('physics_trainer_attempts', value);
+      }
+
+      function loadUserData() {
+        const saved = localStorage.getItem('physics_trainer_user');
+        if (saved) {
+          try {
+            const user = JSON.parse(saved);
+            if (user && user.lastName) {
+              currentUser = user;
+              lastNameInput.value = user.lastName || '';
+              firstNameInput.value = user.firstName || '';
+              groupInput.value = user.group || '';
+            }
+          } catch (e) {}
+        }
+      }
+
+      function saveUserData() {
+        localStorage.setItem('physics_trainer_user', JSON.stringify(currentUser));
+      }
+
+      function isValidNumberInput(value) {
+        if (value.trim() === '') return false;
+        return /^-?\d*\.?\d+$/.test(value.trim());
+      }
+
+      function isCorrectAnswer(userAns, correctAns) {
+        const userVal = parseFloat(userAns);
+        if (isNaN(userVal)) return false;
+        const tolerance = 1e-9;
+        return Math.abs(userVal - correctAns) < tolerance;
+      }
+
+      function validateRegistrationForm() {
+        let isValid = true;
+        
+        // Проверка фамилии
+        const lastName = lastNameInput.value.trim();
+        if (lastName.length < 2) {
+          lastNameInput.classList.add('error');
+          lastNameError.classList.add('visible');
+          isValid = false;
+        } else {
+          lastNameInput.classList.remove('error');
+          lastNameError.classList.remove('visible');
+        }
+        
+        // Проверка имени
+        const firstName = firstNameInput.value.trim();
+        if (firstName.length < 2) {
+          firstNameInput.classList.add('error');
+          firstNameError.classList.add('visible');
+          isValid = false;
+        } else {
+          firstNameInput.classList.remove('error');
+          firstNameError.classList.remove('visible');
+        }
+        
+        // Проверка номера группы
+        const group = groupInput.value.trim();
+        if (group.length < 2) {
+          groupInput.classList.add('error');
+          groupError.classList.add('visible');
+          isValid = false;
+        } else {
+          groupInput.classList.remove('error');
+          groupError.classList.remove('visible');
+        }
+        
+        return isValid;
+      }
+
+      function finishTest(timeExpired = false) {
+        if (!testActive) return;
+        testActive = false;
+        stopTimer();
+        
+        correctCount = answeredIndices.filter(idx => {
+          const q = testQuestions[idx];
+          return q.userAnswer !== null && isCorrectAnswer(q.userAnswer.toString(), q.answer);
+        }).length;
+
+        showResultsPage();
+        const currentAttempts = getAttemptsFromStorage();
+        const newAttempts = currentAttempts + 1;
+        setAttemptsToStorage(newAttempts);
+        attemptsUsed = newAttempts;
+      }
+
+      function showResultsPage() {
+        showPage('page-results');
+        
+        const fullName = `${currentUser.lastName} ${currentUser.firstName}`.trim() || 'Гость';
+        const group = currentUser.group ? `, группа ${currentUser.group}` : '';
+        resultUserInfo.textContent = `👤 ${fullName}${group}`;
+        resultScore.textContent = `Правильных ответов: ${correctCount} из 15`;
+        
+        let grade = '';
+        if (correctCount === 15) grade = '5 (Отлично)';
+        else if (correctCount >= 13 && correctCount <= 14) grade = '4 (Хорошо)';
+        else if (correctCount >= 10 && correctCount <= 12) grade = '3 (Удовлетворительно)';
+        else grade = '2 (Неудовлетворительно)';
+        resultGrade.textContent = `Оценка: ${grade}`;
+        
+        resultDetailsList.innerHTML = '';
+        testQuestions.forEach((q, idx) => {
+          const li = document.createElement('li');
+          const userAns = q.userAnswer !== null ? q.userAnswer : '—';
+          const isCorrect = q.userAnswer !== null && isCorrectAnswer(q.userAnswer.toString(), q.answer);
+          const mark = isCorrect ? '✅' : '❌';
+          li.textContent = `${idx+1}. ${q.q} Ваш ответ: ${userAns}, правильный: ${q.answer} ${mark}`;
+          resultDetailsList.appendChild(li);
+        });
+
+        const attemptsLeft = MAX_ATTEMPTS - attemptsUsed;
+        if (attemptsLeft <= 0) {
+          retryBtn.disabled = true;
+          attemptsMessage.textContent = '⚠️ Все попытки исчерпаны.';
+        } else {
+          retryBtn.disabled = false;
+          attemptsMessage.textContent = `Осталось попыток: ${attemptsLeft}`;
+        }
+      }
+
+      function resetAndStartTest() {
+        const attempts = getAttemptsFromStorage();
+        if (attempts >= MAX_ATTEMPTS) {
+          alert('Все попытки исчерпаны. Вернитесь к началу.');
+          showPage('page-results');
+          return;
+        }
+        
+        const shuffledPool = shuffleArray([...pool]);
+        testQuestions = shuffledPool.slice(0, 15).map(q => ({ ...q, userAnswer: null }));
+        currentIndex = 0;
+        correctCount = 0;
+        answeredIndices = [];
+        timeLeft = 10 * 60; // 10 минут
+        testActive = true;
+        
+        updateQuestionDisplay();
+        updateTimerDisplay();
+        showPage('page-test');
+        startTimer();
+      }
+
+      function updateQuestionDisplay() {
+        if (currentIndex >= testQuestions.length) {
+          finishTest(false);
+          return;
+        }
+        const q = testQuestions[currentIndex];
+        questionText.textContent = q.q;
+        answerInput.value = '';
+        feedbackMessage.textContent = '';
+        feedbackMessage.className = 'feedback';
+        progressText.textContent = `${currentIndex + 1} из 15`;
+        const percent = ((currentIndex + 1) / 15) * 100;
+        progressFill.style.width = `${percent}%`;
+        submitAnswerBtn.disabled = false;
+        answerInput.disabled = false;
+      }
+
+      function handleSubmitAnswer() {
+        if (!testActive) return;
+        if (currentIndex >= testQuestions.length) return;
+        
+        const rawAnswer = answerInput.value.trim();
+        if (!isValidNumberInput(rawAnswer)) {
+          feedbackMessage.textContent = '⚠️ Введите корректное число (например 2000 или 0.5)';
+          feedbackMessage.className = 'feedback incorrect';
+          return;
+        }
+        
+        const userVal = parseFloat(rawAnswer);
+        const q = testQuestions[currentIndex];
+        q.userAnswer = userVal;
+        
+        const correct = isCorrectAnswer(rawAnswer, q.answer);
+        if (correct) {
+          feedbackMessage.textContent = '✅ Верно!';
+          feedbackMessage.className = 'feedback correct';
+        } else {
+          feedbackMessage.textContent = `❌ Неверно. Правильный ответ: ${q.answer}`;
+          feedbackMessage.className = 'feedback incorrect';
+        }
+        
+        if (!answeredIndices.includes(currentIndex)) {
+          answeredIndices.push(currentIndex);
+        }
+        
+        submitAnswerBtn.disabled = true;
+        answerInput.disabled = true;
+        
+        setTimeout(() => {
+          if (currentIndex + 1 < testQuestions.length) {
+            currentIndex++;
+            updateQuestionDisplay();
+          } else {
+            finishTest(false);
+          }
+        }, 700);
+      }
+
+      // Обработчики
+      startTestBtn.addEventListener('click', () => {
+        if (!validateRegistrationForm()) {
+          return;
+        }
+        
+        currentUser = {
+          lastName: lastNameInput.value.trim(),
+          firstName: firstNameInput.value.trim(),
+          group: groupInput.value.trim()
+        };
+        saveUserData();
+        resetAndStartTest();
+      });
+
+      // Очистка ошибок при вводе
+      lastNameInput.addEventListener('input', () => {
+        if (lastNameInput.value.trim().length >= 2) {
+          lastNameInput.classList.remove('error');
+          lastNameError.classList.remove('visible');
+        }
+      });
+
+      firstNameInput.addEventListener('input', () => {
+        if (firstNameInput.value.trim().length >= 2) {
+          firstNameInput.classList.remove('error');
+          firstNameError.classList.remove('visible');
+        }
+      });
+
+      groupInput.addEventListener('input', () => {
+        if (groupInput.value.trim().length >= 2) {
+          groupInput.classList.remove('error');
+          groupError.classList.remove('visible');
+        }
+      });
+
+      submitAnswerBtn.addEventListener('click', handleSubmitAnswer);
+      
+      answerInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (!submitAnswerBtn.disabled) handleSubmitAnswer();
+        }
+      });
+
+      backToStartBtn.addEventListener('click', () => {
+        stopTimer();
+        testActive = false;
+        showPage('page-register');
+      });
+
+      retryBtn.addEventListener('click', () => {
+        if (getAttemptsFromStorage() >= MAX_ATTEMPTS) {
+          alert('Попытки исчерпаны.');
+          return;
+        }
+        resetAndStartTest();
+      });
+
+      // Инициализация
+      function init() {
+        loadUserData();
+        showPage('page-register');
+        attemptsUsed = getAttemptsFromStorage();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
